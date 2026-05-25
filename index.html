@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de medidas descriptivas</title>
+
+  <!-- PWA: Manifest y tema -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1f4e79">
+  <meta name="application-name" content="Calc. Descriptiva">
+  <meta name="description" content="Calcula media, mediana, moda, varianza y desviación estándar.">
+
+  <!-- PWA: Soporte iOS (Safari) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Calc. Descriptiva">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <!-- PWA: Soporte Android / Chrome -->
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+
+  <style>
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f6f9;color:#1f2933;line-height:1.45}
+    .container{max-width:1220px;margin:auto;padding:28px 18px 48px}
+    header{background:linear-gradient(135deg,#1f4e79,#2f6f9f);color:white;padding:28px;border-radius:18px;margin-bottom:20px;box-shadow:0 12px 30px rgba(31,78,121,.18)}
+    header h1{margin:0 0 8px;font-size:1.9rem} header p{margin:0;max-width:980px}
+    .brand{margin-top:12px;font-size:.92rem;opacity:.95;background:rgba(255,255,255,.14);display:inline-block;padding:8px 12px;border-radius:10px}
+    .grid{display:grid;grid-template-columns:1fr;gap:18px}@media(min-width:980px){.grid{grid-template-columns:.86fr 1.44fr}}
+    .card{background:white;border:1px solid #d8dee8;border-radius:16px;padding:20px;box-shadow:0 6px 18px rgba(15,23,42,.06)}
+    h2{margin:0 0 14px;color:#1f4e79;font-size:1.25rem} h3{color:#1f4e79;margin:18px 0 8px}
+    label{display:block;font-weight:700;margin:8px 0 6px}
+    textarea,input,select{width:100%;border:1px solid #d8dee8;border-radius:10px;padding:10px;font-size:1rem;box-sizing:border-box;background:white}
+    textarea{min-height:170px;font-family:Consolas,monospace;resize:vertical;background:#fbfdff}
+    .accordion{border:1px solid #d8dee8;border-radius:14px;overflow:hidden;background:white;margin-top:12px}.accordion details{border-bottom:1px solid #d8dee8;margin:0}.accordion details:last-child{border-bottom:0}.accordion summary{cursor:pointer;font-weight:700;color:#1f4e79;background:#eef4fb;padding:13px 14px;list-style:none}.accordion summary::-webkit-details-marker{display:none}.accordion summary::after{content:'+';float:right;font-weight:800}.accordion details[open] summary::after{content:'−'}.accordion summary:hover{background:#dbeafe}.accordion-content{padding:14px;background:white}
+    .controls{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}@media(min-width:560px){.controls{grid-template-columns:1fr 1fr}}
+    .control-group{background:#f8fafc;border:1px solid #d8dee8;border-radius:12px;padding:12px}.small{font-size:.91rem;color:#5f6b7a;margin:6px 0}.note{background:#f8fafc;border-left:5px solid #1f4e79;padding:13px 15px;border-radius:10px;margin-top:16px}
+    .button-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}.primary{background:#1f4e79;color:white}.secondary{background:#e5eaf1;color:#1f2933}.process{background:#dbeafe;color:#1e3a8a}
+    .message{display:none;margin-top:14px;padding:12px;border-radius:12px}.ok{display:block;background:#dcfce7;color:#166534;border:1px solid #bbf7d0}.error{display:block;background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
+    table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #d8dee8;padding:9px;text-align:left;vertical-align:top}th{background:#1f4e79;color:white}tr:nth-child(even) td{background:#f8fafc}.symbol{font-weight:800;color:#1f4e79;cursor:help;white-space:nowrap}.formula{font-family:Georgia,'Times New Roman',serif}
+    .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}.summary div{background:#eef4fb;border:1px solid #c8d9ee;border-radius:12px;padding:12px}.summary strong{display:block;color:#1f4e79}
+    .processBox{display:none;margin-top:18px;background:#fffdf7;border:1px solid #f3d58a;border-radius:14px;padding:16px}.step{border-bottom:1px dashed #d6b96a;margin-bottom:14px;padding-bottom:12px}.step:last-child{border-bottom:0}.step code{display:block;white-space:pre-wrap;background:#fff7db;border:1px solid #f1dfa6;border-radius:10px;padding:10px;margin-top:7px;font-family:Consolas,monospace}
+    .info-button{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#1f4e79;color:white;font-weight:800;margin-left:8px;cursor:pointer;border:0}.modal-overlay{display:none;position:fixed;z-index:9999;left:0;top:0;width:100%;height:100%;background:rgba(15,23,42,.55);align-items:center;justify-content:center;padding:18px;box-sizing:border-box}.modal-card{background:white;max-width:820px;width:100%;border-radius:18px;padding:22px;border:1px solid #c8d9ee;box-shadow:0 20px 45px rgba(0,0,0,.25);max-height:90vh;overflow:auto}.modal-close{float:right;background:#e5eaf1;color:#1f2933;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}
+    .prompt-box{white-space:pre-wrap;background:#f8fafc;border:1px solid #d8dee8;border-radius:12px;padding:12px;font-family:Consolas,monospace;font-size:.92rem} footer{margin-top:18px;text-align:center;color:#5f6b7a;font-size:.9rem}
+    /* Banner de instalación PWA */
+    #pwa-banner{display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f4e79;color:white;padding:14px 20px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:9998;gap:14px;align-items:center;max-width:420px;width:90%}
+    #pwa-banner button{background:white;color:#1f4e79;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+    #pwa-banner .dismiss{background:transparent;color:rgba(255,255,255,.7);padding:6px 10px}
+  </style>
+</head>
+<body>
+<div class="container">
+  <header><h1>Calculadora de medidas descriptivas <button class="info-button" onclick="openInfo()" title="Información sobre las medidas">i</button></h1><p>Calcula media, mediana, moda, varianza y desviación estándar a partir de datos ingresados manualmente o pegados desde Excel.</p><div class="brand">Generado por JEAL con apoyo de ChatGPT</div></header>
+  <div class="grid">
+    <section class="card"><h2>Panel de configuración</h2><div class="accordion">
+      <details open><summary>Ingresar datos</summary><div class="accordion-content"><label for="dataInput">Datos numéricos</label><textarea id="dataInput" placeholder="Ejemplo con comas: 12, 15, 18, 20, 20, 25&#10;Ejemplo desde Excel:&#10;12&#10;15&#10;18&#10;20&#10;20&#10;25"></textarea><p class="small">Acepta datos separados por comas, punto y coma, espacios o saltos de línea. También acepta coma decimal, por ejemplo 12,5.</p></div></details>
+      <details open><summary>Definir parámetros</summary><div class="accordion-content"><div class="controls"><div class="control-group"><label for="calculationType">Tipo de cálculo</label><select id="calculationType"><option value="sample" selected>Muestral</option><option value="population">Poblacional</option><option value="both">Ambos</option></select><p class="small">Muestral usa n - 1. Poblacional usa N.</p></div><div class="control-group"><label for="decimals">Número de decimales</label><input id="decimals" type="number" min="0" max="10" value="2"></div></div></div></details>
+      <details><summary>Notas explicativas</summary><div class="accordion-content"><p class="small"><strong>Media:</strong> resume el promedio, pero es sensible a valores extremos.</p><p class="small"><strong>Mediana:</strong> representa el valor central y es más robusta frente a extremos.</p><p class="small"><strong>Moda:</strong> es el valor más frecuente; puede no existir o puede haber varias modas.</p><p class="small"><strong>Varianza y desviación estándar:</strong> describen la dispersión de los datos.</p><button class="process" onclick="openInfo()">Ver explicación ampliada</button></div></details>
+      <details open><summary>Calcular y revisar proceso</summary><div class="accordion-content"><div class="button-row"><button class="primary" onclick="calculateStats()">Calcular</button><button class="process" onclick="toggleProcess()">Mostrar/Ocultar proceso</button><button class="secondary" onclick="loadExample()">Cargar ejemplo</button><button class="secondary" onclick="clearAll()">Limpiar</button></div></div></details>
+      <details><summary>Descargar información</summary><div class="accordion-content"><div class="button-row"><button class="secondary" onclick="downloadWord()">Descargar Word</button><button class="secondary" onclick="downloadExcel()">Descargar Excel</button><button class="secondary" onclick="downloadPDF()">Guardar PDF</button></div><p class="small">Primero presiona Calcular para generar el reporte.</p></div></details>
+      <details><summary>Prompt para generar un HTML similar</summary><div class="accordion-content"><p class="small">Este prompt puede usarse en ChatGPT para generar una herramienta similar:</p><div class="prompt-box" id="promptText">Crea un archivo HTML independiente, en español, para calcular medidas descriptivas: media, mediana, moda, varianza y desviación estándar. Debe aceptar datos pegados desde Excel o separados por comas, punto y coma, espacios o saltos de línea; debe aceptar coma decimal. Incluye selector para cálculo muestral, poblacional o ambos; número de decimales configurable; tabla de resultados con símbolos estadísticos y fórmulas; botón para mostrar/ocultar el proceso con sustitución de datos; explicación de cada medida; botones para descargar reporte en Word, Excel y guardar como PDF; diseño formal con panel izquierdo tipo acordeón y resultados a la derecha.</div><button class="secondary" onclick="copyPrompt()">Copiar prompt</button></div></details>
+    </div><div id="message" class="message"></div></section>
+    <section class="card"><h2>Resultados</h2><div id="summary" class="summary"></div><h3>Tabla de medidas descriptivas</h3><table id="resultsTable"><thead><tr><th>Medida</th><th>Símbolo</th><th>Fórmula / criterio</th><th>Resultado</th></tr></thead><tbody><tr><td colspan="4">Ingresa los datos y presiona Calcular.</td></tr></tbody></table><div id="processBox" class="processBox"><h2>Proceso de cálculo con sustitución de datos</h2><div id="processContent"></div></div></section>
+  </div><footer>Generado por JEAL con apoyo de ChatGPT</footer>
+</div>
+
+<!-- Banner instalación PWA -->
+<div id="pwa-banner">
+  <span>📲 Instala esta app en tu dispositivo para usarla sin conexión.</span>
+  <button id="pwa-install-btn">Instalar</button>
+  <button class="dismiss" onclick="document.getElementById('pwa-banner').style.display='none'">✕</button>
+</div>
+
+<div id="infoModal" class="modal-overlay" onclick="closeInfo(event)"><div class="modal-card" onclick="event.stopPropagation()"><button class="modal-close" onclick="closeInfo()">Cerrar</button><h2>Información sobre las medidas descriptivas</h2><table><thead><tr><th>Medida</th><th>Uso principal</th><th>Precaución</th></tr></thead><tbody><tr><td>Media</td><td>Representa el promedio aritmético.</td><td>Puede alterarse por valores extremos.</td></tr><tr><td>Mediana</td><td>Representa el valor central de los datos ordenados.</td><td>Útil cuando hay asimetría o valores extremos.</td></tr><tr><td>Moda</td><td>Identifica el valor más frecuente.</td><td>Puede no existir o puede haber más de una moda.</td></tr><tr><td>Varianza</td><td>Mide dispersión cuadrática respecto a la media.</td><td>Está en unidades al cuadrado.</td></tr><tr><td>Desviación estándar</td><td>Mide dispersión en las mismas unidades de los datos.</td><td>Depende de si el cálculo es muestral o poblacional.</td></tr></tbody></table><h3>Muestral frente a poblacional</h3><p><strong>Muestral:</strong> úsalo cuando tus datos son una parte de una población mayor. Se divide para n - 1.</p><p><strong>Poblacional:</strong> úsalo cuando tienes todos los datos del conjunto que deseas describir. Se divide para N.</p></div></div>
+<script>
+var nl=String.fromCharCode(10), lastReport=null, hasProcess=false;
+function openInfo(){document.getElementById('infoModal').style.display='flex'}function closeInfo(event){if(event&&event.target&&event.target.id!=='infoModal')return;document.getElementById('infoModal').style.display='none'}
+function parseData(text){var values=[],token='';for(var i=0;i<text.length;i++){var c=text.charAt(i),p=i>0?text.charAt(i-1):'',nx=i<text.length-1?text.charAt(i+1):'';var digit=c>='0'&&c<='9';var decimalComma=c===','&&p>='0'&&p<='9'&&nx>='0'&&nx<='9';if(digit||c==='.'||decimalComma||(c==='-'&&token===''))token+=decimalComma?'.':c;else pushToken()}pushToken();function pushToken(){if(token!==''&&token!=='-'&&token!=='.'){var num=Number(token);if(Number.isFinite(num))values.push(num)}token=''}return values}
+function fmt(v,d){return Number.isFinite(v)?Number(v).toLocaleString('es-EC',{minimumFractionDigits:d,maximumFractionDigits:d}):'No aplica'}function raw(v,d){return Number.isFinite(v)?Number(v).toFixed(d):'No aplica'}function sum(a){return a.reduce(function(x,y){return x+y},0)}function mean(a){return sum(a)/a.length}function median(a){var s=a.slice().sort(function(x,y){return x-y});var n=s.length,m=Math.floor(n/2);return n%2===0?(s[m-1]+s[m])/2:s[m]}function mode(a){var counts={},max=0;a.forEach(function(v){var k=String(v);counts[k]=(counts[k]||0)+1;if(counts[k]>max)max=counts[k]});if(max===1)return{text:'No hay moda',values:[],frequency:1};var modes=[];for(var k in counts){if(counts[k]===max)modes.push(Number(k))}modes.sort(function(x,y){return x-y});return{text:modes.join('; '),values:modes,frequency:max}}
+function variance(a,type){var av=mean(a),ss=0;for(var i=0;i<a.length;i++)ss+=(a[i]-av)*(a[i]-av);var den=type==='sample'?a.length-1:a.length;if(den<=0)return NaN;return ss/den}function stdev(a,type){return Math.sqrt(variance(a,type))}function row(a,b,c,d,title){return '<tr><td>'+a+'</td><td><span class="symbol" title="'+(title||a)+'">'+b+'</span></td><td class="formula">'+c+'</td><td>'+d+'</td></tr>'}function step(t,x){return '<div class="step"><strong>'+t+'</strong><code>'+x+'</code></div>'}
+function calculateStats(){clearMessage();var values=parseData(document.getElementById('dataInput').value);var type=document.getElementById('calculationType').value;var d=Number(document.getElementById('decimals').value);if(!Number.isInteger(d)||d<0||d>10){showMessage('El número de decimales debe ser un entero entre 0 y 10.','error');return}if(values.length===0){showMessage('Ingresa al menos un dato numérico.','error');return}if((type==='sample'||type==='both')&&values.length<2){showMessage('Para cálculo muestral necesitas al menos 2 datos.','error');return}var sorted=values.slice().sort(function(x,y){return x-y}),n=values.length,av=mean(values),med=median(values),mo=mode(values);var html='';html+=row('Media aritmética','x̄','x̄ = Σxᵢ / n',fmt(av,d),'Media aritmética');html+=row('Mediana','Me','Me = valor central de los datos ordenados',fmt(med,d),'Mediana');html+=row('Moda','Mo','Mo = valor con mayor frecuencia',mo.text,'Moda');if(type==='sample'||type==='both'){html+=row('Varianza muestral','s²','s² = Σ(xᵢ - x̄)² / (n - 1)',fmt(variance(values,'sample'),d),'Varianza muestral');html+=row('Desviación estándar muestral','s','s = √s²',fmt(stdev(values,'sample'),d),'Desviación estándar muestral')}if(type==='population'||type==='both'){html+=row('Varianza poblacional','σ²','σ² = Σ(xᵢ - μ)² / N',fmt(variance(values,'population'),d),'Varianza poblacional');html+=row('Desviación estándar poblacional','σ','σ = √σ²',fmt(stdev(values,'population'),d),'Desviación estándar poblacional')}document.querySelector('#resultsTable tbody').innerHTML=html;document.getElementById('summary').innerHTML='<div><strong>Cantidad de datos</strong>'+n+'</div><div><strong>Tipo de cálculo</strong>'+typeLabel(type)+'</div><div><strong>Datos ordenados</strong>'+sorted.join('; ')+'</div>';var proc=buildProcess(values,sorted,av,med,mo,type,d);document.getElementById('processContent').innerHTML=proc;hasProcess=true;lastReport={values:values,sorted:sorted,n:n,type:type,decimals:d,table:html,process:proc};showMessage('Cálculo realizado correctamente.','ok')}
+function typeLabel(type){if(type==='sample')return 'Muestral';if(type==='population')return 'Poblacional';return 'Muestral y poblacional'}
+function buildProcess(values,sorted,av,med,mo,type,d){var html='',dataText=values.join(' + ');html+=step('Datos ordenados',sorted.join('; '));html+=step('Media aritmética','x̄ = Σxᵢ / n'+nl+'x̄ = ('+dataText+') / '+values.length+nl+'x̄ = '+raw(sum(values),d)+' / '+values.length+nl+'x̄ = '+raw(av,d));var medText='';if(values.length%2===0){var mid=values.length/2;medText='Me = (dato '+mid+' + dato '+(mid+1)+') / 2'+nl+'Me = ('+sorted[mid-1]+' + '+sorted[mid]+') / 2'+nl+'Me = '+raw(med,d)}else{var pos=Math.floor(values.length/2)+1;medText='Me = dato central en la posición '+pos+nl+'Me = '+raw(med,d)}html+=step('Mediana',medText);var modeText=mo.values.length===0?'Todos los valores aparecen una sola vez; por tanto, no hay moda.':'Mo = '+mo.text+nl+'Frecuencia = '+mo.frequency;html+=step('Moda',modeText);if(type==='sample'||type==='both')html+=varianceProcess(values,av,'sample',d);if(type==='population'||type==='both')html+=varianceProcess(values,av,'population',d);return html}
+function varianceProcess(values,av,type,d){var label=type==='sample'?'muestral':'poblacional',varSym=type==='sample'?'s²':'σ²',sdSym=type==='sample'?'s':'σ',den=type==='sample'?values.length-1:values.length,denLabel=type==='sample'?'n - 1':'N',parts=[],ss=0;values.forEach(function(v){var sq=(v-av)*(v-av);ss+=sq;parts.push('('+v+' - '+raw(av,d)+')²')});var va=variance(values,type),sd=stdev(values,type);return step('Varianza '+label,varSym+' = Σ(xᵢ - x̄)² / '+denLabel+nl+varSym+' = ['+parts.join(' + ')+'] / '+den+nl+varSym+' = '+raw(ss,d)+' / '+den+nl+varSym+' = '+raw(va,d))+step('Desviación estándar '+label,sdSym+' = √'+varSym+nl+sdSym+' = √'+raw(va,d)+nl+sdSym+' = '+raw(sd,d))}
+function buildReportHtml(){if(!lastReport)return '';var date=new Date().toLocaleString('es-EC');return '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Reporte descriptivo</title><style>body{font-family:Arial;margin:28px;color:#1f2933}h1,h2{color:#1f4e79}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #9ca3af;padding:8px;text-align:left}th{background:#1f4e79;color:white}.meta{background:#eef4fb;border:1px solid #c8d9ee;padding:12px;border-radius:8px}code{display:block;white-space:pre-wrap;background:#f8fafc;border:1px solid #d1d5db;padding:9px}.step{margin-bottom:12px}</style></head><body><h1>Reporte de medidas descriptivas</h1><div class="meta"><p><strong>Fecha:</strong> '+date+'</p><p><strong>Generado por:</strong> JEAL con apoyo de ChatGPT</p><p><strong>n:</strong> '+lastReport.n+'</p><p><strong>Tipo de cálculo:</strong> '+typeLabel(lastReport.type)+'</p><p><strong>Datos ingresados:</strong> '+lastReport.values.join('; ')+'</p><p><strong>Datos ordenados:</strong> '+lastReport.sorted.join('; ')+'</p></div><h2>Resultados</h2><table><thead><tr><th>Medida</th><th>Símbolo</th><th>Fórmula / criterio</th><th>Resultado</th></tr></thead><tbody>'+lastReport.table+'</tbody></table><h2>Proceso</h2>'+lastReport.process+'<p><em>Generado por JEAL con apoyo de ChatGPT.</em></p></body></html>'}
+function downloadFile(name,content,type){var blob=new Blob([content],{type:type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url)}function ensureReport(){if(!lastReport){showMessage('Primero debes calcular los resultados antes de descargar.','error');return false}return true}function downloadWord(){if(ensureReport())downloadFile('reporte_medidas_descriptivas.doc',buildReportHtml(),'application/msword;charset=utf-8')}function downloadExcel(){if(ensureReport())downloadFile('reporte_medidas_descriptivas.xls',buildReportHtml(),'application/vnd.ms-excel;charset=utf-8')}function downloadPDF(){if(!ensureReport())return;var w=window.open('','_blank');if(!w){showMessage('El navegador bloqueó la ventana emergente.','error');return}w.document.open();w.document.write(buildReportHtml());w.document.close();w.focus();w.print()}
+function showMessage(t,type){var m=document.getElementById('message');m.textContent=t;m.className='message '+type}function clearMessage(){var m=document.getElementById('message');m.textContent='';m.className='message'}function toggleProcess(){var box=document.getElementById('processBox');if(!hasProcess){showMessage('Primero debes calcular los resultados para ver el proceso.','error');return}box.style.display=box.style.display==='block'?'none':'block'}function loadExample(){document.getElementById('dataInput').value='12, 15, 18, 20, 20, 25';calculateStats()}function clearAll(){document.getElementById('dataInput').value='';document.getElementById('calculationType').value='sample';document.getElementById('decimals').value=2;document.getElementById('summary').innerHTML='';document.querySelector('#resultsTable tbody').innerHTML='<tr><td colspan="4">Ingresa los datos y presiona Calcular.</td></tr>';document.getElementById('processContent').innerHTML='';document.getElementById('processBox').style.display='none';hasProcess=false;lastReport=null;clearMessage()}function copyPrompt(){var text=document.getElementById('promptText').innerText;navigator.clipboard.writeText(text).then(function(){showMessage('Prompt copiado al portapapeles.','ok')}).catch(function(){showMessage('No se pudo copiar automáticamente. Puedes seleccionarlo y copiarlo manualmente.','error')})}
+
+// ── PWA: Registro del Service Worker ──────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js')
+      .then(function (reg) { console.log('[PWA] Service Worker registrado:', reg.scope); })
+      .catch(function (err) { console.warn('[PWA] Service Worker error:', err); });
+  });
+}
+
+// ── PWA: Banner de instalación ─────────────────────────────────────────────
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  var banner = document.getElementById('pwa-banner');
+  banner.style.display = 'flex';
+});
+document.getElementById('pwa-install-btn').addEventListener('click', function () {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function (result) {
+    console.log('[PWA] Resultado instalación:', result.outcome);
+    deferredPrompt = null;
+    document.getElementById('pwa-banner').style.display = 'none';
+  });
+});
+window.addEventListener('appinstalled', function () {
+  document.getElementById('pwa-banner').style.display = 'none';
+  console.log('[PWA] App instalada correctamente.');
+});
+</script>
+</body>
+</html>
